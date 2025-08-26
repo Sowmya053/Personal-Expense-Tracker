@@ -1,0 +1,702 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Expense Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* General Body Styling */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f7f7f7, #e0e0e0);
+            color: #333;
+        }
+
+        h1, h2, h3 {
+            font-weight: 600;
+            color: #1d3557;
+        }
+
+        /* Navbar Styling */
+        .navbar {
+            background: linear-gradient(135deg, #1d3557, #457b9d);
+            color: white;
+            padding: 20px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 14px 30px;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s ease;
+        }
+
+        .navbar a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Container for Pages */
+        .container {
+            max-width: 900px;
+            margin: 100px auto;
+            padding: 40px;
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .container h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #1d3557;
+        }
+
+        .container button {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #1d3557, #457b9d);
+            color: white;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .container button:hover {
+            background: linear-gradient(135deg, #457b9d, #1d3557);
+        }
+
+        /* Form Input Fields */
+        input[type="text"], input[type="password"], input[type="number"], input[type="date"], select {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border 0.3s ease;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:focus, input[type="date"]:focus, select:focus {
+            border-color: #1d3557;
+            outline: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar a {
+                font-size: 16px;
+                padding: 12px 20px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .container button {
+                width: 100%;
+                padding: 16px;
+            }
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #f1f1f1;
+            text-align: left;
+            font-size: 16px;
+        }
+
+        th {
+            background-color: #f8f8f8;
+            color: #1d3557;
+            font-weight: bold;
+        }
+
+        /* Footer Styling */
+        .footer {
+            background: linear-gradient(135deg, #1d3557, #457b9d);
+            color: white;
+            text-align: center;
+            padding: 10px;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .graph-container {
+            margin-top: 20px;
+            width: 100%;
+            height: 300px;
+        }
+
+        .overview {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .overview div {
+            background-color: #f8f8f8;
+            padding: 20px;
+            border-radius: 10px;
+            width: 23%;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .overview div h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #1d3557;
+        }
+
+        .overview div p {
+            margin: 10px 0 0;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Savings Goals Styling */
+        #savingsTable td {
+            padding: 10px;
+        }
+
+        #savingsTable td:nth-child(3) {
+            color: #2a9d8f;
+            font-weight: bold;
+        }
+
+        /* Export Button Styling */
+        #expense button {
+            margin-top: 20px;
+            background: linear-gradient(135deg, #2a9d8f, #1d3557);
+        }
+
+        #expense button:hover {
+            background: linear-gradient(135deg, #1d3557, #2a9d8f);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div id="navbar" class="navbar">
+        <a href="javascript:void(0);" onclick="showPage('home')">Home</a>
+        <a href="javascript:void(0);" onclick="showPage('income')" class="logged-in">Set Income</a>
+        <a href="javascript:void(0);" onclick="showPage('budget')" class="logged-in">Budget</a>
+        <a href="javascript:void(0);" onclick="showPage('expense')" class="logged-in">Track Expenses</a>
+        <a href="javascript:void(0);" onclick="showPage('summary')" class="logged-in">Summary</a>
+        <a href="javascript:void(0);" onclick="showPage('savings')" class="logged-in">Savings Goals</a>
+        <a href="javascript:void(0);" onclick="logout()" class="logged-in">Logout</a>
+    </div>
+
+    <!-- Home Page -->
+    <div id="home" class="container">
+        <h1>Welcome to the Personal Expense Tracker!</h1>
+        <p>This platform helps you track and manage your finances effortlessly.</p>
+        <button onclick="showPage('register')">Register</button>
+        <button onclick="showPage('login')">Login</button>
+    </div>
+
+    <!-- Register Page -->
+    <div id="register" class="container hidden">
+        <h2>Register</h2>
+        <form id="registrationForm">
+            <input type="text" id="username" placeholder="Username" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <button type="button" onclick="registerUser ()">Register</button>
+        </form>
+        <p>Already have an account? <a href="javascript:void(0);" onclick="showPage('login')">Login here</a></p>
+    </div>
+
+    <!-- Login Page -->
+    <div id="login" class="container hidden">
+        <h2>Login</h2>
+        <form id="loginForm">
+            <input type="text" id="loginUsername" placeholder="Username" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button type="button" onclick="loginUser ()">Login</button>
+        </form>
+        <p>Don't have an account? <a href="javascript:void(0);" onclick="showPage('register')">Register here</a></p>
+    </div>
+
+    <!-- Income Page -->
+    <div id="income" class="container hidden">
+        <h2>Set Your Monthly Income</h2>
+        <form id="incomeForm">
+            <input type="text" id="incomeSource" placeholder="Income Source (e.g., Salary)" required>
+            <input type="number" id="incomeAmount" placeholder="Amount (INR)" required>
+            <button type="button" onclick="addIncomeSource()">Add Income Source</button>
+        </form>
+        <h3>Income Sources</h3>
+        <table id="incomeTable">
+            <thead>
+                <tr>
+                    <th>Source</th>
+                    <th>Amount (INR)</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Budget Page -->
+    <div id="budget" class="container hidden">
+        <h2>Set Your Budget</h2>
+        <form id="budgetForm">
+            <input type="number" id="foodBudget" placeholder="Food Budget (INR)" required>
+            <input type="number" id="transportBudget" placeholder="Transport Budget (INR)" required>
+            <input type="number" id="utilitiesBudget" placeholder="Utilities Budget (INR)" required>
+            <input type="number" id="entertainmentBudget" placeholder="Entertainment Budget (INR)" required>
+            <input type="number" id="otherBudget" placeholder="Other Budget (INR)" required>
+            <button type="button" onclick="setCategoryBudgets()">Set Budgets</button>
+        </form>
+    </div>
+
+    <!-- Expense Page -->
+    <div id="expense" class="container hidden">
+        <h2>Track Your Expenses</h2>
+        <form id="expenseForm">
+            <input type="date" id="date" required>
+            <input type="text" id="expenseName" placeholder="Expense Name" required>
+            <input type="number" id="expenseAmount" placeholder="Amount (INR)" required>
+            <select id="expenseCategory" required>
+                <option value="">Select Category</option>
+                <option value="Food">Food</option>
+                <option value="Transport">Transport</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Other">Other</option>
+            </select>
+            <input type="text" id="expenseNote" placeholder="Note (Optional)">
+            <input type="text" id="expenseTag" placeholder="Tag (e.g., Urgent, Recurring)">
+            <button type="button" onclick="addExpense()">Add Expense</button>
+        </form>
+
+        <h3>Expense List</h3>
+        <div>
+            <label for="filterCategory">Filter by Category:</label>
+            <select id="filterCategory" onchange="filterExpenses()">
+                <option value="">All</option>
+                <option value="Food">Food</option>
+                <option value="Transport">Transport</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <table id="expenseTable">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Expense Name</th>
+                    <th>Amount (INR)</th>
+                    <th>Category</th>
+                    <th>Note</th>
+                    <th>Tag</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <button onclick="exportExpenses()">Export Expenses as CSV</button>
+    </div>
+
+    <!-- Summary Page -->
+    <div id="summary" class="container hidden">
+        <h2>Expense Summary</h2>
+        <div class="overview">
+            <div>
+                <h3>Total Income</h3>
+                <p id="totalIncome">₹0.00</p>
+            </div>
+            <div>
+                <h3>Total Expenses</h3>
+                <p id="totalExpenses">₹0.00</p>
+            </div>
+            <div>
+                <h3>Remaining Balance</h3>
+                <p id="remainingBalance">₹0.00</p>
+            </div>
+            <div>
+                <h3>Spent This Month</h3>
+                <p id="spentThisMonth">₹0.00</p>
+            </div>
+        </div>
+        <div class="graph-container">
+            <canvas id="expenseChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Savings Goals Page -->
+    <div id="savings" class="container hidden">
+        <h2>Savings Goals</h2>
+        <form id="savingsForm">
+            <input type="text" id="goalName" placeholder="Goal Name" required>
+            <input type="number" id="goalAmount" placeholder="Target Amount (INR)" required>
+            <select id="goalCategory" required>
+                <option value="">Select Category</option>
+                <option value="Emergency Fund">Emergency Fund</option>
+                <option value="Vacation">Vacation</option>
+                <option value="New Car">New Car</option>
+                <option value="Home Purchase">Home Purchase</option>
+                <option value="Other">Other</option>
+            </select>
+            <button type="button" onclick="addSavingsGoal()">Add Goal</button>
+        </form>
+        <h3>Your Savings Goals</h3>
+        <table id="savingsTable">
+            <thead>
+                <tr>
+                    <th>Goal Name</th>
+                    <th>Target Amount</th>
+                    <th>Category</th>
+                    <th>Progress</th>
+                    <th>Add Money</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>&copy; 2025 Personal Expense Tracker. All rights reserved.</p>
+    </div>
+
+    <script>
+        // JavaScript to manage pages, user authentication, expenses, etc.
+        let expenseChart;
+
+        function showPage(page) {
+            const pages = document.querySelectorAll('.container');
+            pages.forEach(p => p.classList.add('hidden'));
+            document.getElementById(page).classList.remove('hidden');
+            if (page === 'summary') {
+                updateSummary();
+                renderExpenseChart();
+            } else if (page === 'income') {
+                updateIncomeTable();
+            } else if (page === 'savings') {
+                updateSavingsTable();
+            }
+        }
+
+        function registerUser () {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            if (username && password) {
+                localStorage.setItem('user', JSON.stringify({ username, password }));
+                alert("User  registered successfully!");
+                showPage('login');
+            } else {
+                alert("Please fill in all fields.");
+            }
+        }
+
+        function loginUser () {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user && user.username === username && user.password === password) {
+                // Clear previous user data
+                localStorage.removeItem('incomeSources');
+                localStorage.removeItem('categoryBudgets');
+                localStorage.removeItem('expenses');
+                localStorage.removeItem('savingsGoals');
+
+                // Set login status
+                localStorage.setItem('isLoggedIn', true);
+
+                alert("Login successful!");
+                showPage('income');
+                updateNavbar();
+            } else {
+                alert("Invalid credentials.");
+            }
+        }
+
+        function addIncomeSource() {
+            const source = document.getElementById('incomeSource').value;
+            const amount = parseFloat(document.getElementById('incomeAmount').value) || 0;
+
+            if (!source || isNaN(amount) || amount <= 0) {
+                alert("Please fill in all fields correctly.");
+                return;
+            }
+
+            const incomeSources = JSON.parse(localStorage.getItem('incomeSources')) || [];
+            incomeSources.push({ source, amount });
+            localStorage.setItem('incomeSources', JSON.stringify(incomeSources));
+            updateIncomeTable();
+        }
+
+        function updateIncomeTable() {
+            const incomeSources = JSON.parse(localStorage.getItem('incomeSources')) || [];
+            const tableBody = document.getElementById('incomeTable').getElementsByTagName('tbody')[0];
+            tableBody.innerHTML = '';
+            incomeSources.forEach((income, index) => {
+                const row = tableBody.insertRow();
+                row.innerHTML = `
+                    <td>${income.source}</td>
+                    <td>₹${income.amount.toFixed(2)}</td>
+                    <td><button onclick="deleteIncomeSource(${index})">Delete</button></td>
+                `;
+            });
+        }
+
+        function deleteIncomeSource(index) {
+            const incomeSources = JSON.parse(localStorage.getItem('incomeSources')) || [];
+            incomeSources.splice(index, 1);
+            localStorage.setItem('incomeSources', JSON.stringify(incomeSources));
+            updateIncomeTable();
+        }
+
+        function setCategoryBudgets() {
+            const budgets = {
+                Food: parseFloat(document.getElementById('foodBudget').value) || 0,
+                Transport: parseFloat(document.getElementById('transportBudget').value) || 0,
+                Utilities: parseFloat(document.getElementById('utilitiesBudget').value) || 0,
+                Entertainment: parseFloat(document.getElementById('entertainmentBudget').value) || 0,
+                Other: parseFloat(document.getElementById('otherBudget').value) || 0,
+            };
+            localStorage.setItem('categoryBudgets', JSON.stringify(budgets));
+            alert("Budgets set successfully!");
+            showPage('expense');
+        }
+
+        function addExpense() {
+            const date = document.getElementById('date').value;
+            const expenseName = document.getElementById('expenseName').value;
+            const expenseAmount = parseFloat(document.getElementById('expenseAmount').value) || 0;
+            const expenseCategory = document.getElementById('expenseCategory').value;
+            const expenseNote = document.getElementById('expenseNote').value;
+            const expenseTag = document.getElementById('expenseTag').value;
+
+            if (!date || !expenseName || isNaN(expenseAmount) || expenseAmount <= 0 || !expenseCategory) {
+                alert("Please fill in all fields correctly.");
+                return;
+            }
+
+            const expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+            expenses.push({ date, expenseName, expenseAmount, expenseCategory, expenseNote, expenseTag });
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+            updateExpenseTable();
+            checkBudget(expenseCategory, expenseAmount);
+            showPage('summary');
+        }
+
+        function updateExpenseTable() {
+            const expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+            const tableBody = document.getElementById('expenseTable').getElementsByTagName('tbody')[0];
+            tableBody.innerHTML = '';
+            expenses.forEach(expense => {
+                const row = tableBody.insertRow();
+                row.innerHTML = `
+                    <td>${expense.date}</td>
+                    <td>${expense.expenseName}</td>
+                    <td>₹${expense.expenseAmount.toFixed(2)}</td>
+                    <td>${expense.expenseCategory}</td>
+                    <td>${expense.expenseNote}</td>
+                    <td>${expense.expenseTag}</td>
+                `;
+            });
+        }
+
+        function filterExpenses() {
+            const category = document.getElementById('filterCategory').value;
+            const expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+            const filteredExpenses = category ? expenses.filter(expense => expense.expenseCategory === category) : expenses;
+            const tableBody = document.getElementById('expenseTable').getElementsByTagName('tbody')[0];
+            tableBody.innerHTML = '';
+            filteredExpenses.forEach(expense => {
+                const row = tableBody.insertRow();
+                row.innerHTML = `
+                    <td>${expense.date}</td>
+                    <td>${expense.expenseName}</td>
+                    <td>₹${expense.expenseAmount.toFixed(2)}</td>
+                    <td>${expense.expenseCategory}</td>
+                    <td>${expense.expenseNote}</td>
+                    <td>${expense.expenseTag}</td>
+                `;
+            });
+        }
+
+        function exportExpenses() {
+            const expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+            const csvContent = "data:text/csv;charset=utf-8," +
+                expenses.map(expense => Object.values(expense).join(",")).join("\n");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "expenses.csv");
+            document.body.appendChild(link);
+            link.click();
+        }
+
+        function addSavingsGoal() {
+            const goalName = document.getElementById('goalName').value;
+            const goalAmount = parseFloat(document.getElementById('goalAmount').value) || 0;
+            const goalCategory = document.getElementById('goalCategory').value;
+
+            if (!goalName || isNaN(goalAmount) || goalAmount <= 0 || !goalCategory) {
+                alert("Please fill in all fields correctly.");
+                return;
+            }
+
+            const savingsGoals = JSON.parse(localStorage.getItem('savingsGoals')) || [];
+            savingsGoals.push({ goalName, goalAmount, savedAmount: 0, category: goalCategory });
+            localStorage.setItem('savingsGoals', JSON.stringify(savingsGoals));
+            updateSavingsTable();
+        }
+
+        function updateSavingsTable() {
+            const savingsGoals = JSON.parse(localStorage.getItem('savingsGoals')) || [];
+            const tableBody = document.getElementById('savingsTable').getElementsByTagName('tbody')[0];
+            tableBody.innerHTML = '';
+            savingsGoals.forEach((goal, index) => {
+                const row = tableBody.insertRow();
+                row.innerHTML = `
+                    <td>${goal.goalName}</td>
+                    <td>₹${goal.goalAmount.toFixed(2)}</td>
+                    <td>${goal.category}</td>
+                    <td>₹${goal.savedAmount.toFixed(2)}</td>
+                    <td>
+                        <input type="number" id="addAmount${index}" placeholder="Amount" min="0" />
+                        <button onclick="addMoneyToGoal(${index})">Add</button>
+                    </td>
+                `;
+            });
+        }
+
+        function addMoneyToGoal(index) {
+            const amountInput = document.getElementById(`addAmount${index}`);
+            const amountToAdd = parseFloat(amountInput.value) || 0;
+
+            if (amountToAdd <= 0) {
+                alert("Please enter a valid amount to add.");
+                return;
+            }
+
+            const savingsGoals = JSON.parse(localStorage.getItem('savingsGoals')) || [];
+            savingsGoals[index].savedAmount += amountToAdd; // Update the saved amount
+            localStorage.setItem('savingsGoals', JSON.stringify(savingsGoals)); // Save back to localStorage
+            updateSavingsTable(); // Refresh the table to show updated amounts
+        }
+
+        function updateSummary() {
+            const incomeSources = JSON.parse(localStorage.getItem('incomeSources')) || [];
+            const totalIncome = incomeSources.reduce((sum, income) => sum + income.amount, 0);
+
+            const expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+            const totalExpenses = expenses.reduce((sum, expense) => sum + expense.expenseAmount, 0);
+
+            const remainingBalance = totalIncome - totalExpenses;
+
+            document.getElementById('totalIncome').textContent = `₹${totalIncome.toFixed(2)}`;
+            document.getElementById('totalExpenses').textContent = `₹${totalExpenses.toFixed(2)}`;
+            document.getElementById('remainingBalance').textContent = `₹${remainingBalance.toFixed(2)}`;
+            document.getElementById('spentThisMonth').textContent = `₹${totalExpenses.toFixed(2)}`;
+        }
+
+        function checkBudget(category, amount) {
+            const budgets = JSON.parse(localStorage.getItem('categoryBudgets'));
+            const expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+            const categoryExpenses = expenses.filter(expense => expense.expenseCategory === category)
+                                           .reduce((sum, expense) => sum + expense.expenseAmount, 0);
+
+            if (categoryExpenses > budgets[category]) {
+                alert(`Budget exceeded for ${category}! Consider reducing expenses in this category.`);
+            }
+        }
+
+        function renderExpenseChart() {
+            const expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+            const categories = ['Food', 'Transport', 'Utilities', 'Entertainment', 'Other'];
+            const data = categories.map(category => {
+                return expenses.filter(expense => expense.expenseCategory === category)
+                              .reduce((sum, expense) => sum + expense.expenseAmount, 0);
+            });
+
+            const ctx = document.getElementById('expenseChart').getContext('2d');
+            if (expenseChart) {
+                expenseChart.destroy();
+            }
+            expenseChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        label: 'Expenses by Category',
+                        data: data,
+                        backgroundColor: ['#1d3557', '#457b9d', '#a8dadc', '#f1faee', '#e63946'],
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function logout() {
+            localStorage.removeItem('incomeSources');
+            localStorage.removeItem('categoryBudgets');
+            localStorage.removeItem('expenses');
+            localStorage.removeItem('savingsGoals');
+            localStorage.removeItem('isLoggedIn');
+
+            alert("Logged out successfully!");
+            showPage('home');
+            updateNavbar();
+        }
+
+        function updateNavbar() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const loggedInLinks = document.querySelectorAll('.logged-in');
+            loggedInLinks.forEach(link => {
+                link.style.display = isLoggedIn ? 'inline-block' : 'none';
+            });
+        }
+
+        // Initialize
+        if (localStorage.getItem('isLoggedIn')) {
+            showPage('income');
+            updateNavbar();
+        } else {
+            showPage('home');
+            updateNavbar();
+        }
+    </script>
+</body>
+</html>
